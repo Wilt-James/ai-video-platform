@@ -1,0 +1,100 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: ai-video-platform
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai_video_platform?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        
+  redis:
+    host: localhost
+    port: 6379
+    password: 
+    database: 0
+    timeout: 30000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+# Docker环境配置
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mysql://mysql:3306/ai_video_platform?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
+    username: hifly
+    password: hifly123456
+  redis:
+    host: redis
+    port: 6379
+
+---
+# JWT配置
+jwt:
+  secret: hifly-ai-video-platform-secret-key-2024
+  expiration: 86400000 # 24小时
+
+# AI服务配置
+ai:
+  openai:
+    api-key: ${OPENAI_API_KEY:your-openai-api-key}
+    base-url: https://api.openai.com
+  
+  digital-human:
+    api-key: ${DIGITAL_HUMAN_API_KEY:your-digital-human-api-key}
+    base-url: ${DIGITAL_HUMAN_BASE_URL:https://api.digitalhuman.com}
+
+# 支付配置
+payment:
+  alipay:
+    app-id: ${ALIPAY_APP_ID:your-alipay-app-id}
+    private-key: ${ALIPAY_PRIVATE_KEY:your-alipay-private-key}
+    public-key: ${ALIPAY_PUBLIC_KEY:your-alipay-public-key}
+  
+  wechat:
+    app-id: ${WECHAT_APP_ID:your-wechat-app-id}
+    mch-id: ${WECHAT_MCH_ID:your-wechat-mch-id}
+    key: ${WECHAT_KEY:your-wechat-key}
+
+# 业务配置
+business:
+  referral:
+    commission-rate: 0.1 # 推荐佣金比例 10%
+    min-withdraw-amount: 100 # 最小提现金额
+  
+  credits:
+    text-extraction-cost: 1 # 文本提取消耗算力
+    ai-rewrite-cost: 2 # AI改写消耗算力
+    video-generation-cost: 10 # 视频生成消耗算力
+
+logging:
+  level:
+    com.hifly: debug
+    org.springframework.security: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
